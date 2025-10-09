@@ -1,11 +1,18 @@
 package org.doansamquoc.controllers;
 
-import org.doansamquoc.models.TicTacToe;
-import org.doansamquoc.views.Dashboard;
-
-import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+
+import javax.swing.ButtonGroup;
+import javax.swing.ButtonModel;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+
+import org.doansamquoc.Main;
+import org.doansamquoc.configs.Config;
+import org.doansamquoc.helpers.DialogHelper;
+import org.doansamquoc.models.TicTacToe;
+import org.doansamquoc.views.Dashboard;
 
 public class DashboardController {
     private final Dashboard dashboard;
@@ -16,6 +23,7 @@ public class DashboardController {
         this.dashboard = dashboard;
         this.ticTacToe = ticTacToe;
         dashboard.addToggleButtonActionListener(new ToogleButtonListener());
+        dashboard.addGameModeActionListener(new GameModeActionListener());
     }
 
     public void display() {
@@ -30,6 +38,15 @@ public class DashboardController {
         dashboard.dispose();
     }
 
+    private void resetBoard() {
+        for (JButton btn : dashboard.getButtons()) {
+            btn.setText("");
+            btn.setEnabled(true);
+        }
+        ticTacToe.reset();
+        xTurn = true;
+    }
+
     class ToogleButtonListener implements ActionListener {
 
         @Override
@@ -37,36 +54,59 @@ public class DashboardController {
             JButton btn = (JButton) e.getSource();
             int index = (int) btn.getClientProperty("index");
 
-            if (btn.getText().isEmpty()) {
-                boolean valid = ticTacToe.makeMove(index, xTurn);
-                if (valid) {
-                    btn.setText(xTurn ? "X" : "O");
-                    int result = ticTacToe.checkWinner();
-                    System.out.println("Index: " + index + " Result: " + result);
+            boolean valid = ticTacToe.makeMove(index, xTurn);
+            if (valid) {
+                btn.setText(xTurn ? "X" : "O");
+                btn.setEnabled(false);
+                int result = ticTacToe.checkWinner();
+                System.out.println("Index: " + index + " Result: " + result);
 
-                    if (result == 1) {
-                        JOptionPane.showMessageDialog(dashboard, "X thắng!");
+                switch (result) {
+                    case 1:
+                        JOptionPane.showMessageDialog(dashboard, "X Win!");
                         resetBoard();
-                    } else if (result == 2) {
-                        JOptionPane.showMessageDialog(dashboard, "O thắng!");
+                        break;
+                    case 2:
+                        JOptionPane.showMessageDialog(dashboard, "O Win!");
                         resetBoard();
-                    } else if (result == -1) {
-                        JOptionPane.showMessageDialog(dashboard, "Hòa!");
+                        break;
+                    case -1:
+                        JOptionPane.showMessageDialog(dashboard, "DRAW!");
                         resetBoard();
-                    } else {
+                        break;
+                    default:
                         xTurn = !xTurn;
-                    }
+                        break;
                 }
             }
-        }
 
-        private void resetBoard() {
-            for (JButton btn : dashboard.getButtons()) {
-                btn.setText("");
-            }
-            ticTacToe.reset(); // reset lại model
-            xTurn = true;
         }
 
     }
+
+    class GameModeActionListener implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            ButtonGroup buttonGroup = dashboard.getModeGroup();
+            ButtonModel selectdModel = buttonGroup.getSelection();
+
+            if (selectdModel != null) {
+                String gameModeValue = selectdModel.getActionCommand();
+                int newSize = Integer.parseInt(gameModeValue);
+                Config.set("game.mode", gameModeValue);
+                Config.save();
+
+                newGame(newSize);
+            } else {
+                DialogHelper.error(dashboard, "Cannot load game mode. Try again.");
+            }
+        }
+    }
+
+    public void newGame(int size) {
+        dispose();
+        Main.startGame(size);
+    }
+
 }

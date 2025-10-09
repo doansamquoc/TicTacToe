@@ -1,15 +1,42 @@
 package org.doansamquoc.views;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.event.ActionListener;
+
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JRadioButtonMenuItem;
+
+import org.doansamquoc.configs.Config;
 
 public class Dashboard extends JFrame {
     private JPanel boardPanel;
     private JMenuBar menuBar;
+    private JMenu gameMenu;
+
+    private JMenu modeMenu;
+    private ButtonGroup modeGroup;
+    private JRadioButtonMenuItem[] radioButtonMenuItems;
+
+    private JMenuItem newGameItem;
+    private JMenuItem exitItem;
+
+    private JMenu helpMenu;
+    private JMenuItem aboutItem;
 
     private JButton[] buttons;
     private final int SIZE;
+
+    private static final int MODE_SIZE = Config.getInt("game.mode.size");
+    private static final int GAME_MODE = Config.getInt("game.mode");
 
     public Dashboard(int size) {
         SIZE = size;
@@ -21,7 +48,6 @@ public class Dashboard extends JFrame {
         this.setTitle("Tic Tac Toe");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setSize(new Dimension(500, 500));
-
         this.setLayout(new BorderLayout());
 
         boardPanel = new JPanel();
@@ -32,47 +58,45 @@ public class Dashboard extends JFrame {
         this.setJMenuBar(menuBar);
     }
 
-    private static JMenuBar getMyMenuBar() {
-        JMenuBar menuBar = new JMenuBar();
+    private JMenuBar getMyMenuBar() {
+        JMenuBar jMenuBar = new JMenuBar();
 
-        JMenu gameMenu = getGameMenu();
-        JMenu helpMenu =getHelpMenu();
-        menuBar.add(gameMenu);
-        menuBar.add(helpMenu);
-        return menuBar;
+        JMenu jGameMenu = getGameMenu();
+        JMenu jHelpMenu = getHelpMenu();
+        jMenuBar.add(jGameMenu);
+        jMenuBar.add(jHelpMenu);
+        return jMenuBar;
     }
 
-    private static JMenu getHelpMenu() {
-        JMenu helpMenu = new JMenu("Help");
-        JMenuItem aboutItem = new JMenuItem("About");
+    private JMenu getHelpMenu() {
+        helpMenu = new JMenu("Help");
+        aboutItem = new JMenuItem("About");
         helpMenu.add(aboutItem);
         return helpMenu;
     }
 
-    private static JMenu getGameMenu() {
-        JMenu gameMenu = new JMenu("Game");
-        JMenu modeMenu = new JMenu("Mode");
-        JMenuItem newGameItem = new JMenuItem("New Game");
-        JMenuItem exitItem = new JMenuItem("Exit");
+    private JMenu getGameMenu() {
+        gameMenu = new JMenu("Game");
+        modeMenu = new JMenu("Mode");
+        newGameItem = new JMenuItem("New Game");
+        exitItem = new JMenuItem("Exit");
 
-        JRadioButtonMenuItem mode3x3 = new JRadioButtonMenuItem("3 x 3", true);
-        JRadioButtonMenuItem mode4x4 = new JRadioButtonMenuItem("4 x 4");
-        JRadioButtonMenuItem mode5x5 = new JRadioButtonMenuItem("5 x 5");
-        JRadioButtonMenuItem mode6x6 = new JRadioButtonMenuItem("6 x 6");
-        JRadioButtonMenuItem mode7x7 = new JRadioButtonMenuItem("7 x 7");
+        modeGroup = new ButtonGroup();
+        radioButtonMenuItems = new JRadioButtonMenuItem[MODE_SIZE];
 
-        ButtonGroup modeGroup = new ButtonGroup();
-        modeGroup.add(mode3x3);
-        modeGroup.add(mode4x4);
-        modeGroup.add(mode5x5);
-        modeGroup.add(mode6x6);
-        modeGroup.add(mode7x7);
+        for (int i = 0; i < MODE_SIZE; i++) {
+            int modeValue = i + 3;
+            String label = String.format("%d x %d", modeValue, modeValue);
+            boolean isSelected = (GAME_MODE == modeValue);
 
-        modeMenu.add(mode3x3);
-        modeMenu.add(mode4x4);
-        modeMenu.add(mode5x5);
-        modeMenu.add(mode6x6);
-        modeMenu.add(mode7x7);
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(label, isSelected);
+            item.setActionCommand(String.format("%d", modeValue));
+
+            radioButtonMenuItems[i] = item;
+
+            modeGroup.add(item);
+            modeMenu.add(item);
+        }
 
         gameMenu.add(modeMenu);
         gameMenu.add(newGameItem);
@@ -100,4 +124,15 @@ public class Dashboard extends JFrame {
             btn.addActionListener(actionListener);
         }
     }
+
+    public void addGameModeActionListener(ActionListener actionListener) {
+        for (JRadioButtonMenuItem button : radioButtonMenuItems) {
+            button.addActionListener(actionListener);
+        }
+    }
+
+    public ButtonGroup getModeGroup() {
+        return modeGroup;
+    }
+
 }
