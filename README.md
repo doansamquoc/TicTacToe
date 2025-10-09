@@ -5,15 +5,15 @@
 git clone https://github.com/doansamquoc/TicTacToe.git
 ```
 ### After clone repo, open on VSCode or some Idea support Java
-First, install libraries
+First step, install libraries
 ```bash
 mvn clean install
 ```
-Next time, build .jar file
+Next step, build .jar file
 ```bash
 mvn clean package
 ```
-Last time, build
+Last step, build
 ```bash
 jpackage `
 --name TicTacToe ` # Game folder, you can change this name if you want
