@@ -1,12 +1,12 @@
 package org.doansamquoc.controllers;
 
+import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.ButtonGroup;
 import javax.swing.ButtonModel;
 import javax.swing.JButton;
-import javax.swing.JOptionPane;
 
 import org.doansamquoc.Main;
 import org.doansamquoc.configs.Config;
@@ -24,6 +24,9 @@ public class DashboardController {
         this.ticTacToe = ticTacToe;
         dashboard.addToggleButtonActionListener(new ToogleButtonListener());
         dashboard.addGameModeActionListener(new GameModeActionListener());
+        dashboard.addNewGameActionListener(new NewGameActionListener());
+        dashboard.addExitGameActionListener(new ExitGameActionListener());
+        dashboard.AddAboutActionListener(new AboutActionListener());
     }
 
     public void display() {
@@ -41,7 +44,7 @@ public class DashboardController {
     private void resetBoard() {
         for (JButton btn : dashboard.getButtons()) {
             btn.setText("");
-            btn.setEnabled(true);
+            btn.setBackground(Color.DARK_GRAY);
         }
         ticTacToe.reset();
         xTurn = true;
@@ -54,34 +57,35 @@ public class DashboardController {
             JButton btn = (JButton) e.getSource();
             int index = (int) btn.getClientProperty("index");
 
-            boolean valid = ticTacToe.makeMove(index, xTurn);
-            if (valid) {
-                btn.setText(xTurn ? "X" : "O");
-                btn.setEnabled(false);
-                int result = ticTacToe.checkWinner();
-                System.out.println("Index: " + index + " Result: " + result);
+            if ("".equals(btn.getText())) {
+                boolean valid = ticTacToe.makeMove(index, xTurn);
+                if (valid) {
+                    btn.setText(xTurn ? "X" : "O");
+                    btn.setForeground(xTurn ? Color.RED : Color.GREEN);
+                    btn.setBackground(xTurn ? new Color(125, 80, 93) : new Color(56, 97, 53));
+                    int result = ticTacToe.checkWinner();
+                    System.out.println("Index: " + index + " Result: " + result);
 
-                switch (result) {
-                    case 1:
-                        JOptionPane.showMessageDialog(dashboard, "X Win!");
-                        resetBoard();
-                        break;
-                    case 2:
-                        JOptionPane.showMessageDialog(dashboard, "O Win!");
-                        resetBoard();
-                        break;
-                    case -1:
-                        JOptionPane.showMessageDialog(dashboard, "DRAW!");
-                        resetBoard();
-                        break;
-                    default:
-                        xTurn = !xTurn;
-                        break;
+                    switch (result) {
+                        case 1:
+                            DialogHelper.info(dashboard, "X Win!");
+                            resetBoard();
+                            break;
+                        case 2:
+                            DialogHelper.info(dashboard, "O Win!");
+                            resetBoard();
+                            break;
+                        case -1:
+                            DialogHelper.info(dashboard, "DRAW!");
+                            resetBoard();
+                            break;
+                        default:
+                            xTurn = !xTurn;
+                            break;
+                    }
                 }
             }
-
         }
-
     }
 
     class GameModeActionListener implements ActionListener {
@@ -109,4 +113,30 @@ public class DashboardController {
         Main.startGame(size);
     }
 
+    class NewGameActionListener implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            resetBoard();
+        }
+    }
+
+    class ExitGameActionListener implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            dispose();
+        }
+
+    }
+
+    class AboutActionListener implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            DialogHelper.info(dashboard,
+                    "Built by Sam.\nSource code: https://github.com/doansamquoc/TicTacToe.\nThanks.");
+        }
+
+    }
 }

@@ -1,10 +1,13 @@
 package org.doansamquoc.views;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -16,6 +19,8 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButtonMenuItem;
 
 import org.doansamquoc.configs.Config;
+
+import com.formdev.flatlaf.extras.FlatSVGIcon;
 
 public class Dashboard extends JFrame {
     private JPanel boardPanel;
@@ -35,27 +40,60 @@ public class Dashboard extends JFrame {
     private JButton[] buttons;
     private final int SIZE;
 
-    private static final int MODE_SIZE = Config.getInt("game.mode.size");
-    private static final int GAME_MODE = Config.getInt("game.mode");
+    private final int MODE_SIZE;
+    private final int GAME_MODE;
 
     public Dashboard(int size) {
         SIZE = size;
+        this.MODE_SIZE = Config.getInt("game.mode.size");
+        this.GAME_MODE = Config.getInt("game.mode");
         initComponent();
         renderBoard();
     }
 
     private void initComponent() {
-        this.setTitle("Tic Tac Toe");
+        this.setTitle("Tic Tac Toe - Win condition " + (SIZE < 5 ? SIZE : 5));
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setSize(new Dimension(500, 500));
+        this.setSize(new Dimension(680, 680));
+        this.setMinimumSize(new Dimension(680, 680));
+        this.setResizable(false);
         this.setLayout(new BorderLayout());
+        this.setLocationRelativeTo(null);
+
+        this.setIconImage(new FlatSVGIcon("/icons/logo.svg", 16, 16).getImage());
+        JPanel centerPanel = new JPanel(new BorderLayout());
 
         boardPanel = new JPanel();
         boardPanel.setLayout(new GridLayout(SIZE, SIZE, 5, 5));
-        this.add(boardPanel, BorderLayout.CENTER);
+        centerPanel.add(boardPanel, BorderLayout.CENTER);
+
+        this.add(centerPanel, BorderLayout.CENTER);
 
         menuBar = getMyMenuBar();
         this.setJMenuBar(menuBar);
+
+        this.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                resizeBoard();
+            }
+        });
+    }
+
+    private void resizeBoard() {
+        if (boardPanel.getParent() == null)
+            return;
+
+        int containerWith = boardPanel.getParent().getWidth();
+        int containerHeight = boardPanel.getParent().getHeight();
+
+        int minSize = Math.min(containerWith, containerHeight);
+
+        Dimension squareSize = new Dimension(minSize, minSize);
+        boardPanel.setPreferredSize(squareSize);
+
+        boardPanel.revalidate();
+        boardPanel.getParent().revalidate();
     }
 
     private JMenuBar getMyMenuBar() {
@@ -105,12 +143,13 @@ public class Dashboard extends JFrame {
     }
 
     private void renderBoard() {
-        int buttonQualities = SIZE * SIZE;
-        buttons = new JButton[buttonQualities];
-        for (int i = 0; i < buttonQualities; i++) {
+        int buttonQuantity = SIZE * SIZE;
+        buttons = new JButton[buttonQuantity];
+        for (int i = 0; i < buttonQuantity; i++) {
             buttons[i] = new JButton("");
             buttons[i].setFont(new Font("Arial", Font.BOLD, 32));
             buttons[i].putClientProperty("index", i);
+            buttons[i].setBackground(Color.DARK_GRAY);
             boardPanel.add(buttons[i]);
         }
     }
@@ -120,8 +159,8 @@ public class Dashboard extends JFrame {
     }
 
     public void addToggleButtonActionListener(ActionListener actionListener) {
-        for (JButton btn : buttons) {
-            btn.addActionListener(actionListener);
+        for (JButton button : buttons) {
+            button.addActionListener(actionListener);
         }
     }
 
@@ -129,6 +168,18 @@ public class Dashboard extends JFrame {
         for (JRadioButtonMenuItem button : radioButtonMenuItems) {
             button.addActionListener(actionListener);
         }
+    }
+
+    public void addNewGameActionListener(ActionListener actionListener) {
+        newGameItem.addActionListener(actionListener);
+    }
+
+    public void addExitGameActionListener(ActionListener actionListener) {
+        exitItem.addActionListener(actionListener);
+    }
+
+    public void AddAboutActionListener(ActionListener actionListener) {
+        aboutItem.addActionListener(actionListener);
     }
 
     public ButtonGroup getModeGroup() {

@@ -23,7 +23,14 @@ public class Main {
     }
 
     public static void startGame(int size) {
-        TicTacToe model = new TicTacToe(size, 4);
+        int winCondition = 3;
+        if (size >= 4) {
+            winCondition = 4;
+        } else if (size >= 5) {
+            winCondition = 5;
+        }
+
+        TicTacToe model = new TicTacToe(size, winCondition);
         Dashboard view = new Dashboard(size);
         new DashboardController(view, model).display();
     }
