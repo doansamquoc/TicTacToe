@@ -4,7 +4,7 @@
 ```bash
 git clone https://github.com/doansamquoc/TicTacToe.git
 ```
-### After clone repo, open on VSCode or some idea that supports Java
+### After clone repo, open on VSCode or some IDE that supports Java
 First step, install libraries
 ```bash
 mvn clean install
